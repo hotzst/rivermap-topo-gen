@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+data/raw/
+work/
+assets/
+!assets/README.md
+.pytest_cache/
+data/video/
+data/local/
+*.mp4
+*.mov

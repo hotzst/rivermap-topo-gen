@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "notes": "Manual / interpreted geometry for bad-ragaz-rail-a13. Coordinates are LV95 (EPSG:2056), elevations LN02 [m]. Source rasters are never modified; these edits are applied on top in `rivergen build`.",
+  "water_mask": {
+    "tolerance": 0.25,
+    "corridor_halfwidth": 90.0,
+    "include_polygons": [],
+    "exclude_polygons": []
+  },
+  "bathymetry": {
+    "method": "normal_depth",
+    "reference_discharge": 60.0,
+    "reference_discharge_note": "ASSUMED discharge at the time of the lidar survey (unknown). Controls the estimated depth.",
+    "manning_n": 0.032,
+    "slope_window": 150.0,
+    "min_slope": 0.001,
+    "edge_depth": 0.15,
+    "shape_exponent": 2.0,
+    "depth_scale": 1.0,
+    "max_depth_override": null,
+    "bed_tilt_permille": 0.0
+  },
+  "gravel_banks": {
+    "auto_detect": true,
+    "max_height_above_water": 2.0,
+    "max_vegetation_height": 1.5,
+    "min_area": 25.0,
+    "polygons": []
+  },
+  "bed_patches": [],
+  "obstacles": [
+    {
+      "id": "footbridge-support-island",
+      "kind": "riprap_island",
+      "shape": {"type": "ellipse", "center": [2757453.0, 1208776.0], "rx": 6.0, "ry": 11.0, "angle_deg": 0.0},
+      "elevation": {"mode": "absolute_top", "value": 495.2, "profile": "dome"},
+      "roughness_n": 0.06,
+      "solid": false,
+      "source": "Digitised from SWISSIMAGE 10 cm (2025): emergent riprap island carrying the intermediate support of the footbridge. Top elevation from swissALTI3D (max 495.4 m, median of core 494.5 m).",
+      "confidence": "high (position/extent), medium (shape)"
+    },
+    {
+      "id": "footbridge-support-pier",
+      "kind": "pier",
+      "shape": {"type": "circle", "center": [2757452.0, 1208776.0], "r": 1.2},
+      "elevation": {"mode": "absolute_top", "value": 497.0, "profile": "flat"},
+      "roughness_n": 0.015,
+      "solid": true,
+      "source": "Footbridge deck crosses the riprap island in SWISSIMAGE (2025). The support itself is hidden by the deck; position = deck/island intersection, diameter assumed.",
+      "confidence": "medium (position), low (size)"
+    },
+    {
+      "id": "shoal-1",
+      "kind": "boulder",
+      "shape": {"type": "ellipse", "center": [2757443.0, 1208817.0], "rx": 2.5, "ry": 3.5, "angle_deg": 0.0},
+      "elevation": {"mode": "below_water_surface", "value": 0.3, "profile": "dome"},
+      "roughness_n": 0.05,
+      "solid": false,
+      "source": "Pale submerged patch visible in SWISSIMAGE 10 cm (2025); not emergent in swissALTI3D. Submergence depth (0.3 m) is ASSUMED.",
+      "confidence": "medium (position), low (height)"
+    }
+  ]
+}

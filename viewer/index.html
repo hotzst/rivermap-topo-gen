@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Inspector</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<aside id="panel">
+  <header>
+    <h1 id="title">River Inspector</h1>
+    <div id="subtitle" class="muted">loading…</div>
+  </header>
+
+  <section>
+    <h2>Base</h2>
+    <label><input type="radio" name="base" value="ortho" checked> Orthophoto (SWISSIMAGE)</label>
+    <label><input type="radio" name="base" value="bed"> Riverbed (hillshade + elevation)</label>
+    <label><input type="radio" name="base" value="none"> None</label>
+  </section>
+
+  <section>
+    <h2>Simulation layer</h2>
+    <select id="raster">
+      <option value="none">— none —</option>
+      <option value="depth" selected>Water depth</option>
+      <option value="speed">Flow speed</option>
+      <option value="speed_std">Unsteadiness (speed std. dev.)</option>
+      <option value="froude">Froude number</option>
+      <option value="wse">Water surface elevation</option>
+      <option value="bed">Bed elevation</option>
+      <option value="classes">Cell classes</option>
+      <option value="manning_n">Manning n</option>
+    </select>
+    <label class="row">Opacity <input id="opacity" type="range" min="0" max="1" step="0.05" value="0.75"></label>
+    <canvas id="legend" width="260" height="34"></canvas>
+  </section>
+
+  <section>
+    <h2>Overlays</h2>
+    <label><input id="arrows" type="checkbox" checked> Flow arrows</label>
+    <label class="row">Arrow spacing <input id="arrowSpacing" type="range" min="14" max="60" value="26"></label>
+    <label><input id="showObstacles" type="checkbox" checked> Obstacles</label>
+    <label><input id="showFeatures" type="checkbox" checked> Gravel bars, bridge decks, centerline</label>
+    <label><input id="showGrid" type="checkbox"> Coordinate grid (50 m)</label>
+    <label><input id="showTrack" type="checkbox" checked> Video track &amp; boat position</label>
+  </section>
+
+  <section id="channels">
+    <h2>Input channels &amp; fusion</h2>
+    <div id="chanStatus" class="small"></div>
+    <label><input id="showEvidence" type="checkbox" checked> Evidence (topo ▢ · imagery ▒ · video ●)</label>
+    <label><input id="showHints" type="checkbox"> Single-channel hints</label>
+    <h3>Obstacle candidates</h3>
+    <ul id="candList" class="list"></ul>
+  </section>
+
+  <section id="videoSec">
+    <h2>Video channel</h2>
+    <div class="row2">
+      <select id="videoSel"></select>
+      <button id="videoAdd" title="register a video file that is inside the project folder">+ Video</button>
+    </div>
+    <div id="videoMeta" class="small muted"></div>
+    <label class="row">Discharge that day [m³/s] <input id="videoQ" type="number" step="5" placeholder="unknown"></label>
+    <h3>Registration – landmarks passed</h3>
+    <div id="lmList" class="small"></div>
+    <div id="sugList" class="small"></div>
+    <h3>Drift (not paddling)</h3>
+    <div class="btns"><button id="driftBtn">Start drift</button></div>
+    <div id="driftList" class="small"></div>
+    <h3>Observations</h3>
+    <div class="row2">
+      <select id="obsType">
+        <option>pier</option><option>boulder</option><option>wave</option><option>hole</option>
+        <option>eddy</option><option>eddy_line</option><option>whitewater</option><option>other</option>
+      </select>
+      <button id="obsAtBoat" title="position = registered boat position (±15 m)">At boat</button>
+      <button id="obsOnMap" title="click the exact place on the map (±5 m)">On map</button>
+    </div>
+    <ul id="vobsList" class="list"></ul>
+    <div class="btns">
+      <button id="videoSave">Save video inputs</button>
+      <button id="fuseRun" title="import video + rebuild evidence, fusion and riverbed">Fuse</button>
+    </div>
+  </section>
+
+  <section id="valSec">
+    <h2>Validation</h2>
+    <div id="valInfo" class="small"></div>
+  </section>
+
+  <section id="editor">
+    <h2>Obstacles <span id="editState" class="muted"></span></h2>
+    <div class="btns">
+      <button data-add="pier">+ Pier</button>
+      <button data-add="boulder">+ Boulder</button>
+      <button data-add="polygon">+ Polygon</button>
+    </div>
+    <div id="addHint" class="hint" hidden></div>
+    <ul id="obsList"></ul>
+    <form id="obsForm" hidden></form>
+  </section>
+
+  <section id="params">
+    <h2>Reconstruction &amp; scenario</h2>
+    <label class="row">Discharge Q [m³/s] <input id="pQ" type="number" step="5"></label>
+    <label class="row">Survey Q_ref [m³/s] <input id="pQref" type="number" step="5"></label>
+    <label class="row">Depth scale <input id="pDepthScale" type="number" step="0.05"></label>
+    <label class="row">Bed Manning n <input id="pN" type="number" step="0.002"></label>
+    <label class="row">Extra bed tilt [‰] <input id="pTilt" type="number" step="0.1"></label>
+    <div class="btns">
+      <button id="save">Save edits</button>
+      <button id="runQuick" title="build + 80 s simulation + export">Run (quick)</button>
+      <button id="runFull" title="build + full simulation + export">Run (full)</button>
+    </div>
+    <div id="dirty" class="hint" hidden>Unsaved changes. Edits are shown live; flow fields update after a run.</div>
+    <pre id="log" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Simulation</h2>
+    <div id="simInfo" class="small"></div>
+  </section>
+  <footer class="muted small">Data: © swisstopo (swissALTI3D, swissSURFACE3D, SWISSIMAGE, swissTLM3D), ASTRA.</footer>
+</aside>
+
+<main>
+  <canvas id="map"></canvas>
+  <div id="readout"></div>
+  <div id="scale"></div>
+  <div id="videoBox" hidden>
+    <video id="video" controls preload="metadata"></video>
+    <div id="videoTime" class="small"></div>
+  </div>
+</main>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+# Alpine Rhine near Bad Ragaz (SG): railway bridge (Sargans–Landquart line) to the A13 bridge.
+# Bridge locations were derived from swissTLM3D railway axes / ASTRA national-road axes intersected
+# with the swissTLM3D river centerline (gwl_nr CH0000010000) – see docs/DATA_SOURCES.md.
+name: bad-ragaz-rail-a13
+title: "Alpine Rhine, Bad Ragaz – railway bridge to A13 bridge"
+
+crs: EPSG:2056                 # project CRS (metric). Every channel is registered into this CRS.
+vertical_datum: LN02           # informational; heights are used as delivered by the topo channel
+
+# Reach of interest = extent of the exported asset (project CRS, metres).
+aoi: {xmin: 2757150, ymin: 1208400, xmax: 2757800, ymax: 1209250}
+resolution: 1.0                # grid cell size [m]
+ortho_resolution: 0.25         # resampled orthophoto resolution [m]
+
+# ------------------------------------------------------------------------------------------
+# Input channels. Each channel has a `provider`; swap providers to use other countries' data.
+#   topo    : terrain height (DEM), surface model (DSM, optional), river centreline & structures
+#   imagery : orthophoto
+#   video   : first-person footage of the reach (registered against topo landmarks / GPS)
+# Provider `files` reads local GeoTIFF / GeoJSON in any CRS (see config/example_files_provider.yaml).
+# ------------------------------------------------------------------------------------------
+channels:
+  topo:
+    provider: swisstopo
+    dem: {collection: ch.swisstopo.swissalti3d, gsd: 0.5}
+    dsm: {collection: ch.swisstopo.swisssurface3d-raster, gsd: 0.5}
+    vectors:
+      river_centerline: {layer: ch.swisstopo.swisstlm3d-gewaessernetz, where: {gwl_nr: CH0000010000}}
+      railways:         {layer: ch.swisstopo.swisstlm3d-eisenbahnnetz}
+      national_roads:   {layer: ch.astra.nationalstrassenachsen}
+      roads:            {layer: ch.swisstopo.swisstlm3d-strassen}
+  imagery:
+    provider: swisstopo
+    ortho: {collection: ch.swisstopo.swissimage-dop10, gsd: 0.1}
+  video:
+    provider: files
+    manifest: inputs/bad_ragaz/videos.json   # videos, registration and observations (edited in the viewer)
+
+fusion:
+  cluster_radius: 10.0         # m – evidence closer than this is considered the same object
+  auto_accept:                 # candidates entering the model without manual acceptance
+    min_channels: 2
+    min_confidence: 0.75
+
+# Manual geometry and parameter overrides (highest priority, never overwritten by the pipeline).
+edits: edits/bad_ragaz.json
+
+simulation:
+  discharge: 150.0             # m3/s – SCENARIO value, not a measurement (no BAFU gauge at Bad Ragaz)
+  inflow: south
+  outflow: north
+  boundary_buffer: 150.0       # m – the model domain extends beyond the AOI so boundary effects are cropped away
+  manning_n: 0.032
+  cfl: 0.45
+  spinup_time: 900.0
+  average_time: 300.0
+  dry_depth: 0.01

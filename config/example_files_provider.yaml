@@ -1,0 +1,43 @@
+# Example: the same pipeline with local files (e.g. another country). Copy, adapt paths and AOI.
+# All inputs may be in any CRS; they are reprojected into `crs` below.
+name: example-reach
+title: "Example reach from local files"
+
+crs: EPSG:32632              # project CRS: any metric CRS (here UTM 32N, e.g. Austria/Germany/Italy)
+vertical_datum: "as delivered (e.g. GHA / DHHN2016)"
+
+aoi: {xmin: 560000, ymin: 5230000, xmax: 560600, ymax: 5230900}
+resolution: 1.0
+ortho_resolution: 0.25
+
+channels:
+  topo:
+    provider: files
+    dem: data/local/example/dem/*.tif          # national DTM tiles (glob)
+    dsm: data/local/example/dsm/*.tif          # optional: needed for bridge-deck landmarks
+    vectors:
+      river_centerline: {path: data/local/example/river.geojson, crs: EPSG:4326}   # e.g. from OSM waterway=river
+      bridges:          {path: data/local/example/roads_rail.geojson, crs: EPSG:4326}
+  imagery:
+    provider: files
+    ortho: data/local/example/ortho/*.tif
+  video:
+    provider: files
+    manifest: inputs/example/videos.json
+
+fusion:
+  cluster_radius: 10.0
+  auto_accept: {min_channels: 2, min_confidence: 0.75}
+
+edits: edits/example.json    # start from a copy of edits/bad_ragaz.json with an empty obstacle list
+
+simulation:
+  discharge: 100.0
+  inflow: south              # side of the AOI where the river enters
+  outflow: north
+  boundary_buffer: 150.0
+  manning_n: 0.032
+  cfl: 0.45
+  spinup_time: 900.0
+  average_time: 300.0
+  dry_depth: 0.01
